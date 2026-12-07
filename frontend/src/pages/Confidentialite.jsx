@@ -1,4 +1,46 @@
+import { useState } from "react";
 import StaticPage from "../components/StaticPage";
+import { useAuth } from "../hooks/useAuth";
+import api from "../services/api";
+
+// Permet à l'utilisateur connecté de donner ou retirer son consentement
+// au partage de données (RGPD : retrait aussi simple que l'accord).
+function ConsentToggle() {
+  const { user } = useAuth();
+  const [checked, setChecked] = useState(Boolean(user?.consentPartage));
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  if (!user) {
+    return <p className="text-xs text-gray-500">Connectez-vous pour gérer votre consentement.</p>;
+  }
+
+  const handleChange = async (e) => {
+    const value = e.target.checked;
+    setSaving(true);
+    setMessage("");
+    try {
+      const { data } = await api.patch("/auth/consent", { consentPartage: value });
+      setChecked(data.consentPartage);
+      setMessage(data.message);
+    } catch {
+      setMessage("Impossible d'enregistrer votre choix. Veuillez réessayer.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 rounded-lg border border-gray-200 bg-white p-3">
+      <label htmlFor="consentToggle" className="flex items-start gap-2 text-sm">
+        <input id="consentToggle" type="checkbox" checked={checked} disabled={saving}
+          onChange={handleChange} className="mt-0.5 h-4 w-4" />
+        J'accepte le partage de mes données anonymisées ou agrégées avec les partenaires de SailingLoc.
+      </label>
+      {message && <p className="mt-2 text-xs text-gray-600" role="status">{message}</p>}
+    </div>
+  );
+}
 
 export default function Confidentialite() {
   return (
@@ -82,12 +124,18 @@ export default function Confidentialite() {
         </section>
 
         <section>
-          <h2 className="font-heading text-base font-semibold text-navy">6. Transferts de données</h2>
+          <h2 className="font-heading text-base font-semibold text-navy">6. Partage de données avec nos partenaires</h2>
+          <p>Avec votre accord explicite uniquement, SailingLoc peut partager certaines données, sous forme anonymisée ou agrégée (par exemple : port de départ, type de bateau loué, période de location), avec des partenaires du secteur nautique : assureurs, magasins spécialisés et acteurs du secteur. Aucune donnée d'identification (nom, email, téléphone, documents) n'est transmise. Ce consentement est facultatif, distinct de l'acceptation des CGU, et vous pouvez le retirer à tout moment ci-dessous, sans conséquence sur l'utilisation du service.</p>
+          <ConsentToggle />
+        </section>
+
+        <section>
+          <h2 className="font-heading text-base font-semibold text-navy">7. Transferts de données</h2>
           <p>Vos données sont hébergées en France (OVH, Gravelines). Certains sous-traitants peuvent être localisés dans l'Union Européenne ou aux États-Unis (Stripe, PayPal), dans le respect des clauses contractuelles types approuvées par la Commission Européenne.</p>
         </section>
 
         <section>
-          <h2 className="font-heading text-base font-semibold text-navy">7. Modification de cette politique</h2>
+          <h2 className="font-heading text-base font-semibold text-navy">8. Modification de cette politique</h2>
           <p>Toute modification substantielle de cette politique fera l'objet d'une notification par email aux utilisateurs inscrits au moins 30 jours avant son entrée en vigueur.</p>
         </section>
 

@@ -100,6 +100,8 @@ export default function Register() {
   const initialRole = searchParams.get("role") === "proprietaire" ? "proprietaire" : "locataire";
 
   const [form, setForm] = useState({ nom: "", prenom: "", email: "", motDePasse: "", confirmation: "", role: initialRole });
+  // RGPD : consentement distinct au partage de données, jamais pré-coché.
+  const [consentPartage, setConsentPartage] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -129,7 +131,7 @@ export default function Register() {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      await register({ nom: form.nom, prenom: form.prenom, email: form.email, motDePasse: form.motDePasse, role: form.role });
+      await register({ nom: form.nom, prenom: form.prenom, email: form.email, motDePasse: form.motDePasse, role: form.role, consentPartage });
       if (form.role === "proprietaire") setShowDocStep(true);
       else navigate("/", { replace: true });
     } catch (err) {
@@ -209,6 +211,17 @@ export default function Register() {
                 <label htmlFor="confirmation" className="mb-1 block text-sm font-medium text-navy">Confirmer le mot de passe</label>
                 <PasswordInput id="confirmation" name="confirmation" autoComplete="new-password" value={form.confirmation} onChange={handleChange} />
                 {errors.confirmation && <p className="mt-1 text-xs text-red-600">{errors.confirmation}</p>}
+              </div>
+              <div className="flex items-start gap-2">
+                <input id="consentPartage" type="checkbox" checked={consentPartage}
+                  onChange={(e) => setConsentPartage(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-navy focus:ring-sky/30" />
+                <label htmlFor="consentPartage" className="text-xs text-gray-600">
+                  J'accepte que SailingLoc partage certaines de mes données, sous forme anonymisée ou agrégée,
+                  avec ses partenaires (assureurs, magasins nautiques, acteurs du secteur). Facultatif, modifiable
+                  à tout moment depuis la{" "}
+                  <Link to="/confidentialite" className="underline hover:text-navy">politique de confidentialité</Link>.
+                </label>
               </div>
               <button type="submit" disabled={submitting}
                 className="w-full rounded-lg bg-navy py-2.5 text-sm font-semibold text-white transition hover:bg-navy-light disabled:opacity-60">
