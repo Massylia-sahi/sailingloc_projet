@@ -65,6 +65,9 @@ router.post("/logout", authController.logout);
 // token)
 router.get("/profile", verifyToken, authController.getProfile);
 
+// RGPD : donner ou retirer le consentement au partage de données
+router.patch("/consent", verifyToken, authController.updateConsent);
+
 // Route protégée : propriétaire seulement
 router.get(
   "/owner-only",

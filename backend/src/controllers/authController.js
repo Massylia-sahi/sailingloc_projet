@@ -69,7 +69,9 @@ const issueRefreshToken = async (user, res) => {
 
 exports.register = async (req, res) => {
   try {
-    const { nom, prenom, email, motDePasse, role } = req.body;
+    const { nom, prenom, email, motDePasse, role, consentPartage } = req.body;
+    // Consentement RGPD : seul un vrai "true" vaut accord (pas de valeur par défaut).
+    const aConsenti = consentPartage === true;
 
     if (!nom || !prenom || !email || !motDePasse) {
       return res.status(400).json({
@@ -114,6 +116,8 @@ exports.register = async (req, res) => {
       email,
       motDePasse: hashedPassword,
       role: safeRole,
+      consentPartage: aConsenti,
+      consentPartageDate: aConsenti ? new Date() : null,
     });
 
     // Connexion directe après inscription
@@ -368,6 +372,42 @@ exports.logout = async (req, res) => {
 // =========================
 // PROFILE (utilisateur connecté)
 // =========================
+
+// =========================
+// CONSENTEMENT AU PARTAGE DE DONNÉES (RGPD)
+// =========================
+// Le retrait du consentement doit être aussi simple que son recueil :
+// l'utilisateur connecté peut le donner ou le retirer à tout moment.
+exports.updateConsent = async (req, res) => {
+  try {
+    const { consentPartage } = req.body;
+
+    if (typeof consentPartage !== "boolean") {
+      return res.status(400).json({
+        message: "Le champ consentPartage doit valoir true ou false.",
+      });
+    }
+
+    const user = await User.findByPk(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({ message: "Utilisateur introuvable" });
+    }
+
+    user.consentPartage = consentPartage;
+    user.consentPartageDate = new Date();
+    await user.save();
+
+    return res.status(200).json({
+      message: consentPartage
+        ? "Consentement au partage de données enregistré"
+        : "Consentement au partage de données retiré",
+      consentPartage: user.consentPartage,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
 
 exports.getProfile = async (req, res) => {
   try {

@@ -36,13 +36,14 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = async ({ nom, prenom, email, motDePasse, role }) => {
+  const register = async ({ nom, prenom, email, motDePasse, role, consentPartage = false }) => {
     const { data } = await api.post("/auth/register", {
       nom,
       prenom,
       email,
       motDePasse,
       role,
+      consentPartage,
     });
     setAccessToken(data.accessToken);
     setUser(data.user);

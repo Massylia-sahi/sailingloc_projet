@@ -41,6 +41,19 @@ const User = sequelize.define(
       type: DataTypes.ENUM("locataire", "proprietaire", "admin"),
       defaultValue: "locataire",
     },
+    // RGPD : consentement explicite et distinct au partage de données avec
+    // des partenaires (assureurs, magasins nautiques, acteurs du secteur).
+    // Faux par défaut : aucune case pré-cochée, aucun partage sans accord.
+    consentPartage: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    // Date du dernier choix (preuve du consentement ou de son retrait).
+    consentPartageDate: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     resetPasswordToken: {
       type: DataTypes.STRING,
       allowNull: true,
