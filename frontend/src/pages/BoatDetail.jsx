@@ -258,7 +258,7 @@ export default function BoatDetail() {
   const galleryImages = [
     ...(boat.imageUrl ? [boat.imageUrl] : []),
     ...(boat.images || []).map((img) => img.url),
-  ].map(resolveImageUrl);
+  ].map((url) => resolveImageUrl(url));
   const activeImage = galleryImages[activeImageIndex] || galleryImages[0] || null;
 
   return (
@@ -272,7 +272,7 @@ export default function BoatDetail() {
         <div>
           <div className="relative h-80 overflow-hidden rounded-2xl bg-gradient-to-br from-navy to-sky shadow-[0_8px_30px_-10px_rgba(10,42,67,0.3)] sm:h-[26rem]">
             {activeImage ? (
-              <img src={activeImage} alt={boatAltText(boat)} className="h-full w-full object-cover" />
+              <img src={activeImage} alt={boatAltText(boat)} fetchPriority="high" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center">
                 <BoatMark className="h-14 w-14 text-white/40" />
@@ -299,7 +299,7 @@ export default function BoatDetail() {
                     i === activeImageIndex ? "border-sky" : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
+                  <img src={img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
