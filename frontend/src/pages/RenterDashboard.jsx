@@ -170,7 +170,7 @@ export default function RenterDashboard() {
         <div className="mt-4 space-y-3">
           {bookings.map((b) => {
             const boat = b.Boat;
-            const img = resolveImageUrl(boat?.imageUrl);
+            const img = resolveImageUrl(boat?.imageUrl, 400);
             const contract = contracts.find((c) => c.bookingId === b.id);
             const canReview = b.statut === "confirmee" || b.statut === "terminee";
 

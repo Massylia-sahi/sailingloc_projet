@@ -96,7 +96,7 @@ export default function OwnerBoats() {
 
       <div className="mt-6 space-y-4">
         {boats.map((boat) => {
-          const image = resolveImageUrl(boat.imageUrl);
+          const image = resolveImageUrl(boat.imageUrl, 400);
           return (
             <div
               key={boat.id}

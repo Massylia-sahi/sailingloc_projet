@@ -46,7 +46,7 @@ function availabilityLabel(boat) {
 }
 
 function BoatCard({ boat, index = 0 }) {
-  const image = resolveImageUrl(boat.imageUrl);
+  const image = resolveImageUrl(boat.imageUrl, 600);
   // Si pas d'image uploadée, on utilise un fallback rotatif depuis les assets
   const fallbackImg = FALLBACKS[index % FALLBACKS.length];
   const availability = availabilityLabel(boat);
@@ -60,6 +60,8 @@ function BoatCard({ boat, index = 0 }) {
         <img
           src={image || fallbackImg}
           alt={boatAltText(boat)}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition group-hover:scale-105"
           onError={(e) => { e.target.src = fallbackImg; }}
         />

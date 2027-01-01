@@ -91,6 +91,8 @@ function BoatTypeCard({ title, tagline, value, to }) {
         <img
           src={img}
           alt={title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent" />
@@ -113,7 +115,7 @@ function DestinationCard({ title, tagline, gradient, coords, to, img }) {
     <Link to={to} className="group relative flex h-full flex-col overflow-hidden rounded-2xl shadow-[0_2px_10px_rgba(10,42,67,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_8px_20px_-6px_rgba(10,42,67,0.3)]">
       <div className="relative h-40 overflow-hidden">
         {img ? (
-          <img src={img} alt={title} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+          <img src={img} alt={title} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
         ) : (
           <div className={`h-full w-full bg-gradient-to-br ${gradient}`} />
         )}
@@ -280,6 +282,7 @@ export default function Home() {
         <img
           src={heroImg}
           alt="SailingLoc hero"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
         />
         {/* Overlay navy pour lisibilité */}

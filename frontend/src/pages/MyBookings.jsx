@@ -113,7 +113,7 @@ export default function MyBookings() {
       <div className="mt-6 space-y-4">
         {bookings.map((booking) => {
           const boat = booking.Boat;
-          const image = resolveImageUrl(boat?.imageUrl);
+          const image = resolveImageUrl(boat?.imageUrl, 400);
           const needsPayment = booking.statut === "acceptee";
           const contract = contracts.find((c) => c.bookingId === booking.id);
           const canCancel = ["en_attente", "acceptee", "confirmee"].includes(booking.statut);

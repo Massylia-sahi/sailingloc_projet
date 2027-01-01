@@ -85,7 +85,7 @@ export default function Reservation() {
   }
 
   const boat = booking.Boat;
-  const image = resolveImageUrl(boat?.imageUrl);
+  const image = resolveImageUrl(boat?.imageUrl, 800);
   const alreadyPaid = booking.statut === "confirmee";
   // Paiement possible uniquement après acceptation du propriétaire.
   const waitingOwner = booking.statut === "en_attente";
